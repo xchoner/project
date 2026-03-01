@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Smart Bus Live</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- WebSocket -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<style>
+html,body{
+margin:0;
+height:100%;
+}
+
+#map{
+height:100%;
+}
+
+.bus{
+width:40px;
+height:40px;
+background:url("https://cdn-icons-png.flaticon.com/512/3448/3448339.png");
+background-size:contain;
+}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+
+// ================= MAP =================
+const map = L.map("map").setView([39.9615,44.5445],14);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+maxZoom:19
+}).addTo(map);
+
+
+// ================= SOCKET =================
+const socket = io("http://localhost:3000");
+
+let markers = {};
+
+
+// 🔥 Սկզբնական տվյալներ
+socket.on("init",(buses)=>{
+
+buses.forEach(bus=>{
+    addBus(bus);
+});
+
+});
+
+
+// 🔥 Live update
+socket.on("bus-update",(bus)=>{
+
+if(markers[bus.id]){
+    markers[bus.id].setLatLng([bus.lat,bus.lng]);
+}
+
+});
+
+
+// ================= ADD BUS =================
+function addBus(bus){
+
+const marker = L.marker([bus.lat,bus.lng],{
+icon:L.divIcon({
+html:'<div class="bus"></div>',
+iconSize:[40,40],
+iconAnchor:[20,20]
+})
+}).addTo(map);
+
+markers[bus.id] = marker;
+
+}
+
+</script>
+
+</body>
+</html>
